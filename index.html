@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Availability Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main class="page">
+  <header class="header">
+    <div><p class="eyebrow">TEAM WORKSPACE</p><h1>Team Availability</h1>
+      <p class="subtitle">See who's ready to collaborate today.</p></div>
+    <div class="summary"><strong id="available-count">—</strong><span>members available</span></div>
+  </header>
+  <p id="message" role="status" aria-live="polite"></p>
+  <section id="members" class="grid"><p>Loading team members…</p></section>
+  <footer>Team Availability Tracker · Changes are saved automatically</footer>
+</main>
+<script>
+const container = document.getElementById("members");
+const count = document.getElementById("available-count");
+const message = document.getElementById("message");
+let members = [];
+
+function notice(text, failed=false) {
+  message.textContent = text;
+  message.className = failed ? "error" : "success";
+}
+function refreshCount() {
+  count.textContent = members.filter(m => m.available).length;
+}
+function render() {
+  container.innerHTML = "";
+  members.forEach(member => {
+    const card = document.createElement("article");
+    card.className = "card " + (member.available ? "available" : "unavailable");
+    const initials = member.name.split(" ").map(x => x[0]).join("").slice(0,2);
+    card.innerHTML = `
+      <div class="top"><div class="avatar">${initials}</div>
+      <span class="badge">${member.available ? "Available" : "Unavailable"}</span></div>
+      <h2></h2><p class="role"></p>
+      <div class="bottom"><span>Availability</span>
+        <label class="switch"><input type="checkbox" aria-label="Change availability"><i></i></label>
+      </div>`;
+    card.querySelector("h2").textContent = member.name;
+    card.querySelector(".role").textContent = member.role;
+    const toggle = card.querySelector("input");
+    toggle.checked = member.available;
+    toggle.addEventListener("change", () => changeStatus(member, toggle, card));
+    container.appendChild(card);
+  });
+  refreshCount();
+}
+async function loadMembers() {
+  try {
+    const response = await fetch("/members");
+    if (!response.ok) throw new Error("Could not load members.");
+    const data = await response.json();
+    members = data.members;
+    render();
+  } catch (err) {
+    container.textContent = "Unable to load members. Please refresh the page.";
+    notice(err.message, true);
+  }
+}
+async function changeStatus(member, toggle, card) {
+  const requested = toggle.checked;
+  const previous = member.available;
+  // Restore old state until the server confirms the update.
+  toggle.checked = previous;
+  toggle.disabled = true;
+  card.classList.add("saving");
+  try {
+    const response = await fetch(`/members/${member.id}`, {
+      method: "PATCH",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({available: requested})
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Update failed.");
+    member.available = result.available;
+    toggle.checked = result.available;
+    card.classList.toggle("available", result.available);
+    card.classList.toggle("unavailable", !result.available);
+    card.querySelector(".badge").textContent =
+      result.available ? "Available" : "Unavailable";
+    refreshCount();
+    notice(`${member.name}'s availability was updated.`);
+  } catch (err) {
+    toggle.checked = previous;
+    notice(err.message || "Update failed. Please try again.", true);
+  } finally {
+    toggle.disabled = false;
+    card.classList.remove("saving");
+  }
+}
+loadMembers();
+</script>
+</body>
+</html>

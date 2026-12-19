@@ -1,0 +1,29 @@
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#f4f6fb;color:#20243a;font-family:Arial,sans-serif}
+.page{width:min(1050px,calc(100% - 36px));margin:52px auto 30px}
+.header{display:flex;align-items:center;justify-content:space-between;gap:22px;margin-bottom:28px}
+.eyebrow{margin:0 0 9px;color:#6258d8;font-size:12px;font-weight:800;letter-spacing:2px}
+h1{margin:0;font-size:clamp(30px,5vw,43px)}
+.subtitle{color:#777d91;margin-top:10px}
+.summary{min-width:170px;padding:17px 22px;border-radius:16px;background:white;text-align:center;box-shadow:0 8px 25px #2328500d}
+.summary strong{display:block;color:#6258d8;font-size:30px}
+.summary span{color:#777d91;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.card{padding:21px;border:1px solid #e8eaf2;border-left:5px solid #9ba1b2;border-radius:16px;background:white;box-shadow:0 8px 25px #2328500d}
+.card.available{border-left-color:#27a66b}.card.saving{opacity:.65}
+.top,.bottom{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.avatar{display:grid;place-items:center;width:43px;height:43px;border-radius:13px;background:#eeedff;color:#6258d8;font-weight:800}
+.badge{padding:6px 10px;border-radius:20px;background:#eef0f5;color:#666d80;font-size:11px;font-weight:700}
+.available .badge{background:#e5f7ee;color:#18804d}
+h2{margin:20px 0 5px;font-size:19px}.role{min-height:20px;margin:0 0 22px;color:#858a9b;font-size:13px}
+.bottom{padding-top:15px;border-top:1px solid #eef0f5;color:#656b7e;font-size:13px;font-weight:600}
+.switch{position:relative;display:inline-block;width:46px;height:26px}
+.switch input{width:0;height:0;opacity:0}
+.switch i{position:absolute;inset:0;border-radius:30px;background:#c6cad5;cursor:pointer;transition:.2s}
+.switch i:before{position:absolute;bottom:3px;left:3px;width:20px;height:20px;border-radius:50%;background:white;content:"";transition:.2s}
+.switch input:checked+i{background:#27a66b}.switch input:checked+i:before{transform:translateX(20px)}
+.switch input:disabled+i{cursor:wait}
+#message{min-height:18px;font-size:13px}#message.success{color:#18804d}#message.error{color:#b53b35}
+footer{margin:35px 0 15px;color:#969aab;font-size:12px;text-align:center}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.page{margin-top:32px}}
+@media(max-width:520px){.header{align-items:flex-start;flex-direction:column}.summary{width:100%;text-align:left}.grid{grid-template-columns:1fr}}
